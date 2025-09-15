@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Kafka Notify - SSE</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; }
+      #log { white-space: pre-wrap; border: 1px solid #ddd; padding: 12px; border-radius: 8px; }
+      form { margin-bottom: 12px; display: flex; gap: 8px; }
+      input, button { padding: 6px 10px; }
+    </style>
+  </head>
+  <body>
+    <h1>Stream de eventos</h1>
+    <form id="f">
+      <input id="type" placeholder="type (key)" value="demo">
+      <input id="payload" placeholder="payload" value="hola desde front">
+      <button>Enviar</button>
+    </form>
+    <div id="log"></div>
+    <script>
+      const log = document.getElementById('log');
+      const es = new EventSource('/sse/stream');
+      es.onmessage = (e) => {
+        const time = new Date().toLocaleTimeString();
+        log.textContent = `[${time}] ${e.data}\n` + log.textContent;
+      };
+      es.onerror = () => console.warn('SSE error/reintentando…');
+
+      document.getElementById('f').onsubmit = async (e) => {
+        e.preventDefault();
+        const type = document.getElementById('type').value || 'demo';
+        const payload = document.getElementById('payload').value || '';
+        await fetch('/api/events', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ type, payload })
+        });
+      };
+    </script>
+  </body>
+</html>
